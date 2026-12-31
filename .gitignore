@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+*.json
+*.txt
+*.html
+!見本/帳.json
+!見本/年齢帳-01.html
+!skills/nenrei-cho/assets/page.html

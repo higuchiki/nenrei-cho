@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年齢帳</title>
+<meta name="claude:search" content="家族や友だちの年齢・学年・次の誕生日を調べる年齢帳">
+<meta name="robots" content="noindex">
+<script>
+(function(){
+  var KEY='nenrei-cho-theme', h=document.documentElement, mq=matchMedia('(prefers-color-scheme: dark)'), choice='system';
+  try{ var v=localStorage.getItem(KEY); if(v==='light'||v==='dark') choice=v; }catch(e){}
+  function apply(){ h.setAttribute('data-theme',choice!=='system'?choice:mq.matches?'dark':'light'); }
+  apply(); mq.addEventListener('change',apply);
+  document.addEventListener('DOMContentLoaded',function(){
+    var btn=document.getElementById('theme'), pop=document.getElementById('pop-theme'), items=[].slice.call(pop.querySelectorAll('button')), keys=false;
+    function mark(){ btn.dataset.choice=choice; items.forEach(function(b){ b.setAttribute('aria-pressed',String(b.value===choice)); }); }
+    function place(){
+      var a=btn.getBoundingClientRect(), vw=h.clientWidth, w=pop.offsetWidth, left=a.left+w<=vw-8?a.left:a.right-w;
+      pop.style.left=Math.max(8,Math.min(left,vw-w-8))+window.scrollX+'px';
+      pop.style.top=a.bottom+window.scrollY+2+'px';
+    }
+    function close(back){ if(pop.hidden) return; pop.hidden=true; btn.setAttribute('aria-expanded','false'); if(back) btn.focus(); }
+    function open(){
+      pop.hidden=false; btn.setAttribute('aria-expanded','true'); place();
+      (keys?pop.querySelector('[aria-pressed=true]'):pop).focus({preventScroll:true});
+    }
+    mark();
+    document.addEventListener('keydown',function(e){ keys=true; if(e.key==='Escape'&&!pop.hidden){ e.preventDefault(); close(true); } },true);
+    document.addEventListener('pointerdown',function(e){ keys=false; if(!pop.contains(e.target)&&!btn.contains(e.target)) close(false); },true);
+    btn.addEventListener('click',function(){ if(pop.hidden) open(); else close(false); });
+    items.forEach(function(b){ b.addEventListener('click',function(){
+      choice=b.value; try{ choice==='system'?localStorage.removeItem(KEY):localStorage.setItem(KEY,choice); }catch(e){}
+      apply(); mark(); close(true);
+    }); });
+    pop.addEventListener('focusout',function(e){ var to=e.relatedTarget; if(to&&!pop.contains(to)&&to!==btn) close(false); });
+    window.addEventListener('resize',function(){ if(!pop.hidden) place(); });
+  });
+})();
+</script>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#242424;--sub:#5e5e5e;--line:#e2e2e2;--soft:#f4f4f4;--rule:rgba(36,36,36,.16);--focus:#0b57d0;--c0:#ec2f7b;--c1:#22b84c;--c2:#5b45f0;--c3:#e3e01c}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--sub:#b4b4b4;--line:#353535;--soft:#262626;--rule:rgba(242,242,242,.2);--focus:#8ab4f8;--c0:#ff5a98;--c1:#3ddb6a;--c2:#8577ff;--c3:#eeec3a}}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--sub:#b4b4b4;--line:#353535;--soft:#262626;--rule:rgba(242,242,242,.2);--focus:#8ab4f8;--c0:#ff5a98;--c1:#3ddb6a;--c2:#8577ff;--c3:#eeec3a}}
+
+.c0,.c4{--m:var(--c0)}.c1,.c5{--m:var(--c1)}.c2{--m:var(--c2)}.c3{--m:var(--c3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
+.band{padding-inline:max(5vw,16px)}.in{max-width:560px;margin:auto}
+header.band{padding-top:32px}
+.bar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:clamp(22px,6vw,32px);line-height:1.35;padding-top:4px}
+header p{font-size:14px;color:var(--sub)}
+.pic{display:block;width:190px;margin-top:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;border-top:2px solid var(--ink)}
+.tabs button{flex:1;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--sub);font:inherit;cursor:pointer;padding:0}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main{padding-top:16px}
+.fam{background:var(--bg);padding-block:0 12px}.fam+.fam{margin-top:12px}
+.fam>.in{border-top:6px solid var(--m);padding-top:10px}
+h2{font-size:16px;line-height:1.6;padding-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 5em 5.9rem;column-gap:8px;align-items:center;padding:9px 0;min-height:64px;border-top:1px solid var(--rule)}
+.name{font-size:17px;font-weight:600;line-height:1.4}
+.sub{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;font-size:13px;line-height:1.6;color:var(--sub)}
+.sub .soon{color:var(--ink);font-weight:600}
+.grade{font-size:14px;text-align:right;line-height:1.4;word-break:keep-all}
+.age{text-align:right;white-space:nowrap;font-size:14px;line-height:1.2;font-weight:600}
+.age b{font-size:28px;letter-spacing:-.01em}.age.wide b{font-size:23px}.age.long b{font-size:20px}
+.none{color:var(--sub);font-weight:400}
+@media (max-width:359px){.name{font-size:16px}.row{grid-template-columns:1fr 3.9em 5.9rem;column-gap:6px}.row.bd{grid-template-columns:3.8em 1fr 5.9rem}}
+.flat{padding-bottom:4px}.flat .row:first-child{border-top:0}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:0 6px;background:var(--bg);color:var(--ink);font-size:12px;line-height:1.8}
+.tag::before{content:"";flex:none;width:10px;height:10px;background:var(--m)}
+.row.bd{grid-template-columns:4.2em 1fr 5.9rem}
+.day{line-height:1.3}.day b{display:block;font-size:20px}.day small{display:block;font-size:12px;color:var(--sub)}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);padding-block:8px calc(6px + env(safe-area-inset-bottom));margin-top:20px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{flex:none;width:48px;height:48px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font-family:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0}
+.step button:disabled{border-color:var(--line);color:var(--sub);cursor:default}
+#when{flex:1;height:48px;border:0;background:none;color:var(--ink);font:inherit;padding:0;line-height:1.3;cursor:pointer}
+#when b{display:block;font-size:20px}#when small{display:block;font-size:12px;color:var(--sub)}
+#when:disabled{cursor:default}
+.dock.later #when{background:var(--ink);color:var(--bg)}.dock.later #when small{color:var(--bg)}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:28px;margin-top:-13px;background:var(--ink);border:0;border-radius:0}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:28px;background:var(--ink);border:0;border-radius:0}
+/* 明暗の切り替え */
+#theme,#pop-theme button{box-sizing:border-box;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:none;border:0;color:var(--sub);cursor:pointer}
+#theme{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#theme:hover,#theme[aria-expanded=true],#pop-theme button:hover{background:var(--soft)}
+#theme svg,#pop-theme svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#theme svg{display:none}
+#theme[data-choice=system] .i-system,#theme[data-choice=light] .i-light,#theme[data-choice=dark] .i-dark{display:block}
+#pop-theme{box-sizing:border-box;position:absolute;z-index:10;display:flex;gap:4px;padding:6px;background:var(--bg);border:1px solid var(--ink);color:var(--ink)}
+#pop-theme[hidden]{display:none}
+#pop-theme:focus{outline:0}
+#pop-theme button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#theme:focus-visible,#pop-theme button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:root:not([data-theme]) #theme{display:none}
+@media print{#theme,#pop-theme{display:none}}
+body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+button,input,select,textarea,summary{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;min-height:44px;min-width:44px;padding:6px 8px;opacity:1}
+input,select,textarea{display:block;width:100%}
+button,summary,select{cursor:pointer}
+/* iPhoneのSafariは標準の選択欄に高さが効かないので、自前の見た目にする */
+select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:6px 6px;background-position:right 15px center,right 9px center;background-repeat:no-repeat}
+button:disabled{-webkit-text-fill-color:currentColor}
+input::placeholder,textarea::placeholder{color:var(--sub);opacity:1}
+.actions{display:flex;gap:6px;margin-top:8px;align-items:center}
+.actions button{flex:auto;padding:6px 3px;font-size:14px}
+.strong{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#filter{max-width:40%}
+#status:not(:empty),#info:not(:empty){padding-top:8px;color:var(--ink)}
+.dock{position:fixed;left:0;right:0;margin:0}
+.row{width:100%;text-align:left;border:0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.row:hover,.row:focus-visible,summary:hover{background:var(--soft)}
+.flat li+li .row{border-top:1px solid var(--line)}
+.grade{word-break:normal}
+.age.long b{font-size:clamp(15px,4.8vw,19px)}
+.age.extra b{font-size:13px}
+#search{flex:1;width:0}
+#filter{width:36%}
+dialog{background:var(--bg);color:var(--ink);padding:16px;width:min(92vw,460px);max-height:90vh;overscroll-behavior:contain;border:1px solid var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .bar{align-items:center}
+dialog h2{font-size:19px}
+dialog label,summary{display:block;margin-top:8px;font-size:14px;color:var(--sub)}
+summary{list-style:inside}
+dialog input,dialog select,dialog textarea{font-size:16px}
+dialog p{color:var(--ink);padding-block:6px}
+#preview{min-height:44px;font-weight:600}
+#text{height:50vh;margin:12px 0}
+#order button{flex:none}
+#saveHomes,#conflict button{width:100%}
+#undoBar{position:fixed;bottom:calc(108px + env(safe-area-inset-bottom));background:var(--soft);color:var(--ink);left:0;right:0;text-align:center;z-index:6}
+#undoBar button{margin-left:12px}
+#choices p{white-space:pre-wrap}
+#title:focus,#conflict h2:focus{outline:none}
+#saveHomes{position:sticky;bottom:0}
+#order .actions{scroll-margin-block:52px}
+#choices p{overflow-wrap:anywhere}
+
+#order input{min-width:0}
+#edit button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#choices section{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+#choices p{font-weight:600}
+#choices button{display:block;margin-top:12px;padding:10px;text-align:left;white-space:pre-wrap}
+#choices button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#choices .diff{max-height:40vh;overflow:auto;font-weight:400;font-size:14px;line-height:1.9}
+#decide{margin-top:24px}
+#decide:disabled{background:var(--soft);color:var(--sub);border-color:var(--line);cursor:default}
+#copyMine{margin-top:8px}
+#copied:empty{display:none}
+#status:not(:empty){position:sticky;top:0;background:var(--bg);z-index:7}
+.full{display:block;line-height:1.4}
+.full .name{font-size:19px}
+.sei{font-size:15px;font-weight:600}
+@media (max-width:359px){.full .name{font-size:18px}.sei{font-size:14px}}
+rt{font-size:10px;font-weight:400;line-height:1.2;color:var(--sub)}
+#order .actions{flex-wrap:wrap;margin-top:14px}
+#order .actions input:first-child{flex:1;width:0}
+#order .kana{flex:0 0 100%;font-size:16px}
+
+</style>
+</head>
+<body>
+<header class="band"><div class="in"><div class="bar"><h1>年齢帳</h1><button type="button" id="theme" data-choice="system" aria-label="表示の色" title="表示の色" aria-haspopup="true" aria-expanded="false"><svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg><svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg></button><div id="pop-theme" role="dialog" tabindex="-1" aria-label="表示の色" hidden><button type="button" aria-label="端末の設定に合わせる" title="端末の設定に合わせる" value="system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></button><button type="button" aria-label="ライト" title="ライト" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button><button type="button" aria-label="ダーク" title="ダーク" value="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg></button></div></div>
+<p id="date"></p>
+<svg class="pic" viewBox="0 0 190 42" role="img" aria-label="背くらべの柱、ランドセル、ろうそくのケーキの絵">
+<path d="M1 40h188"/>
+<path d="M20 40V3h12v37M20 10h6M20 18h4M20 26h6M20 33h4"/><path d="M38 22h10M41 19l-3 3 3 3"/>
+<path d="M80 39V14c0-6 4-9 9-9h14c5 0 9 3 9 9v25zM80 15v9c0 5 3 8 8 8h16c5 0 8-3 8-8v-9M92 28h8v8h-8zM91 5c0-5 10-5 10 0"/>
+<path d="M140 39V24h38v15M140 29c4 5 8 5 12.7 0 4 5 8.600 5 12.600 0 4 5 8.700 5 12.700 0M150 24V14M159 24V14M168 24V14M150 9v1M159 9v1M168 9v1"/></svg>
+<div class="actions"><button id="add" class="strong">＋ 人を足す</button><button id="homes">家を編集</button><button id="copy">名簿をコピー</button></div>
+<div class="actions"><input id="search" type="search" aria-label="検索" placeholder="名前・読み・家・メモ"><select id="filter" aria-label="グループ" hidden></select></div>
+<p id="status" role="status">読み込み中…</p>
+<p id="info" role="status"></p>
+<dialog id="edit" aria-labelledby="title"><form id="form" novalidate>
+<div class="bar"><h2 id="title" tabindex="-1" autofocus></h2><button type="button" data-close>閉じる</button></div>
+<label>名前<input id="n" required autocomplete="off"></label>
+<label>名前のよみがな<input id="reading" autocomplete="off"></label>
+<label>家<select id="family"></select></label>
+<label hidden>新しい家<input id="newFamily"></label>
+<label>分かっていること<select id="kind"><option value="b">誕生日</option><option value="ym">生まれた年と月</option><option value="g">学年</option><option value="md">月日だけ</option><option value="unknown">まだ分からない</option></select></label>
+<label id="dateField"><span id="caption"></span><input id="value" inputmode="numeric"></label>
+<div id="school"><label>学年<select id="grade"></select></label><label>聞いた日<input id="asked" inputmode="numeric"></label></div>
+<p id="preview" role="status"></p>
+<details id="extras"><summary>メモ・グループ</summary>
+<label>メモ<textarea id="memo"></textarea></label><label>グループ<input id="group"></label></details>
+<div class="actions"><button type="button" id="remove">消す</button><button class="strong">保存</button></div>
+</form></dialog>
+<dialog id="confirm"><h2>この人を消しますか？</h2><p id="who"></p><div class="actions"><button data-close>やめる</button><button class="strong" id="erase">消す</button></div></dialog>
+<dialog id="house"><div class="bar"><h2>家を編集</h2><button data-close>閉じる</button></div><div id="order"></div><p id="houseError"></p><button class="strong" id="saveHomes">保存</button></dialog>
+<dialog id="export"><h2>全文をコピー</h2><textarea readonly id="text"></textarea><button data-close>閉じる</button></dialog>
+<dialog id="conflict"><h2 tabindex="-1" autofocus>どちらを残しますか？</h2><p id="why"></p><button id="copyMine">この端末の名簿をコピー</button><p id="copied" role="status"></p><div id="choices"></div><p>全部選ぶと「決める」を押せます。</p><button class="strong" id="decide" disabled>決める</button></dialog>
+
+</div></header>
+<div class="band" style="margin-top:12px"><div class="in"><div class="tabs" role="group" aria-label="並べ方"><button type="button" data-v="fam" aria-pressed="true">家ごと</button><button type="button" data-v="grade" aria-pressed="false">学年順</button><button type="button" data-v="bd" aria-pressed="false">誕生日順</button></div></div></div>
+<div id="undoBar" hidden><span id="gone"></span><button id="undo">元に戻す</button></div>
+<main id="list"></main>
+<div class="band dock" id="dock"><div class="in"><div class="step"><button type="button" id="minus" aria-label="1年戻す">−</button><button type="button" id="when" aria-label="いまに戻す"></button><button type="button" id="plus" aria-label="1年進める">＋</button></div>
+<input type="range" id="years" min="0" max="20" step="1" value="0" aria-label="何年後"></div></div>
+<script>
+(function(){
+"use strict";
+var GRADE=["0歳児","1歳児","2歳児","年少","年中","年長","小1","小2","小3","小4","小5","小6","中1","中2","中3","高1","高2","高3"];
+function parse(s){var a=s.split("-").map(Number);return{y:a[0],m:a[1],d:a[2]}}
+function fy(t){return t.m>=4?t.y:t.y-1}
+function cohort(b){return (b.m>4||(b.m===4&&b.d>=2))?b.y:b.y-1}
+function ageAt(b,t){return t.y-b.y-((t.m<b.m||(t.m===b.m&&t.d<b.d))?1:0)}
+function utc(t){return Date.UTC(t.y,t.m-1,t.d)}
+function norm(y,m,d){var x=new Date(Date.UTC(y,m-1,d));return{y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate()}}
+function range(a,b){return a===b?String(a):a+"〜"+b}
+function gradeName(lo,hi){var a=GRADE[lo],b=GRADE[hi];return lo===hi?(a||""):[a,b].filter(Boolean).join("〜")}
+function calc(p,t){
+  var r={p:p,age:null,grade:"",k:null,next:null,days:null,turn:null,from:""},md=null;
+  if(p.b){var b=parse(p.b),a=ageAt(b,t);md=b;if(a>=0){r.age=String(a);r.k=fy(t)-cohort(b)-1;r.grade=GRADE[r.k]||"";r.born=utc(b)}}
+  else if(p.ym){var v=parse(p.ym+"-01"),hi=t.y-v.y-(t.m<v.m?1:0),lo=t.m===v.m?hi-1:hi;r.age=range(Math.max(lo,0),hi);
+    var c1=v.m<=4?v.y-1:v.y,c2=v.m<4?v.y-1:v.y;r.k=fy(t)-c2-1;r.grade=gradeName(fy(t)-c2-1,fy(t)-c1-1);r.from="年月から";r.month=v.m;r.born=utc(v)}
+  else if(p.g!=null){var ak=parse(p.asked),cy=fy(ak)-p.g-1;r.k=fy(t)-cy-1;r.grade=GRADE[r.k]||"";
+    r.age=range(ageAt({y:cy+1,m:4,d:1},t),ageAt({y:cy,m:4,d:2},t));r.from="学年から";r.born=Date.UTC(cy,9,1)}
+  else if(p.md){md=parse("2000-"+p.md)}
+  else r.from="まだ分からない";
+  if(md){var n=norm(t.y,md.m,md.d);if(utc(n)<utc(t))n=norm(t.y+1,md.m,md.d);r.next=md.m+"/"+md.d;r.days=Math.round((utc(n)-utc(t))/864e5);if(p.b)r.turn=ageAt(parse(p.b),n)}
+  return r;
+}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function tag(f){return '<span class="tag">'+esc(book.families[f].name)+"</span>"}
+function ageHtml(a){return a===null?'<span class="age none">―</span>':'<span class="age'+(a.length>7?" wide long extra":a.length>4?" wide long":a.length>2?" wide":"")+'"><b>'+a+"</b>歳</span>"}
+// 名字は家の名前から出す（「空家（友人）」→「空」）。「実家」や「？」など、名字と読めない家は出さない
+function sei(name){var m=/^(.+)家$/.exec(name.trim().replace(/\s*[（(][^（(]*[)）]$/,""));return m&&!/^[実本分生婚義]$/.test(m[1])?m[1]:""}
+// よみがなは漢字のある名前にだけ振る。末尾の（…）には振らない
+function yomi(s,r){
+  var m=/^(.*?)(\s*[（(][^（(]*[)）])?$/.exec(s);r=(r||"").trim();
+  return r&&m&&/[\p{Script=Han}々]/u.test(m[1])?"<ruby>"+esc(m[1])+"<rt>"+esc(r)+"</rt></ruby>"+esc(m[2]||""):esc(s);
+}
+function nameHtml(p){var f=book.families[p.f],s=sei(f.name);return (s&&!p.n.startsWith(s)?'<span class="sei">'+yomi(s,f.reading)+"</span> ":"")+'<span class="name">'+yomi(p.n,p.reading)+"</span>"}
+var view="fam",years=0;
+function sub(r,showFam,later){
+  var s=showFam?tag(r.p.f):"";
+  if(r.next){var soon=!later&&r.days<=30;s+='<span'+(soon?' class="soon"':"")+">"+r.next+(later?"":r.days?"　あと"+r.days+"日":"　今日")+"</span>"}
+  if(r.from)s+="<span>"+r.from+"</span>";
+  return s;
+}
+function row(r,showFam){
+  return '<li><button class="row c'+(book.families[r.p.f].color)+'" data-id="'+r.p.id+'"><span><span class="full">'+nameHtml(r.p)+'</span><span class="sub">'+sub(r,showFam,years>0)+'</span></span><span class="grade">'+r.grade+"</span>"+ageHtml(r.age)+"</button></li>";
+}
+function bdRow(r){
+  var later=years>0,day;
+  if(r.next)day="<b>"+r.next+"</b>"+(later?"":"<small>"+(r.days?"あと"+r.days+"日":"今日")+"</small>");
+  else day=r.month?"<b>"+r.month+"月</b>":'<b class="none">―</b>';
+  var right=r.turn!==null?'<span class="age'+(r.turn>=100?' long':'')+'"><b>'+r.turn+"</b>歳に</span>":r.next?'<span class="age none">―</span>':ageHtml(r.age);
+  return '<li><button class="row bd c'+(book.families[r.p.f].color)+'" data-id="'+r.p.id+'"><span class="day">'+day+'</span><span><span class="full">'+nameHtml(r.p)+'</span><span class="sub">'+tag(r.p.f)+(r.grade?"<span>"+r.grade+"</span>":"")+(r.from?"<span>"+r.from+"</span>":"")+"</span></span>"+right+"</button></li>";
+}
+function today(){var n=new Date();return{y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()}}
+function render(){
+  const F=book.families, FAM=F.map(x=>x.name);
+  const q=$('search').value.trim().toLowerCase(),group=$('filter').value;
+  const P=book.people.map(p=>({...p,f:F.findIndex(x=>x.id===p.f)}))
+    .filter(p=>(!group||p.group===group)&&[p.n,p.reading,FAM[p.f],p.memo,sei(FAM[p.f])+p.n,sei(FAM[p.f])+' '+p.n,F[p.f].reading,(F[p.f].reading||'')+(p.reading||p.n),(F[p.f].reading||'')+' '+(p.reading||p.n)].some(x=>x&&x.toLowerCase().includes(q)));
+  var now=today(),t=norm(now.y+years,now.m,now.d),all=P.map(function(p){return calc(p,t)}),h="";
+  document.getElementById("date").textContent=(years?years+"年後　":"")+t.y+"年"+t.m+"月"+t.d+"日";
+  if(view==="fam")h=FAM.map(function(name,i){if((q||group)&&!all.some(r=>r.p.f===i))return '';return '<section class="band fam c'+(F[i].color)+'"><div class="in"><h2>'+esc(name)+"</h2><ul>"+all.filter(function(r){return r.p.f===i}).map(function(r){return row(r,false)}).join("")+"</ul></div></section>"}).join("");
+  else{
+    var s=all.slice();
+    if(view==="grade"){
+      // 学年のある人は下の学年から。その後に大人（年の若い順）、年が分からない人
+      var key=function(r){return r.k!==null&&GRADE[r.k]?[0,r.k,-r.born]:r.born!=null?[1,-r.born,0]:[r.next?2:3,0,0]};
+      s.sort(function(a,b){var x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
+    }else{
+      // 月日まで分かる人を近い順。年月だけ・学年だけの人は最後
+      var d=function(r){return r.days!==null?r.days:r.month?1000+((r.month-t.m+12)%12):r.k!==null?2000:3000};
+      s.sort(function(a,b){return d(a)-d(b)});
+    }
+    h='<div class="band flat"><ul class="in">'+s.map(function(r){return view==="bd"?bdRow(r):row(r,true)}).join("")+"</ul></div>";
+  }
+  document.getElementById("list").innerHTML=P.length?h:'<p class="band in">'+(book.people.length?"該当なし":"＋ 人を足す から始めます")+"</p>";
+  var w=document.getElementById("when");
+  w.innerHTML=years?"<b>"+years+"年後</b><small>いまに戻る</small>":"<b>いま</b>";
+  w.disabled=!years;
+  document.getElementById("dock").classList.toggle("later",years>0);
+  document.getElementById("years").value=years;
+  document.getElementById("minus").disabled=years<=0;
+  document.getElementById("plus").disabled=years>=20;
+}
+function go(n){years=Math.max(0,Math.min(20,n));render()}
+[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.addEventListener("click",function(){
+  view=b.dataset.v;[].forEach.call(document.querySelectorAll(".tabs button"),function(x){x.setAttribute("aria-pressed",String(x===b))});render();
+})});
+document.getElementById("minus").addEventListener("click",function(){go(years-1)});
+document.getElementById("plus").addEventListener("click",function(){go(years+1)});
+document.getElementById("when").addEventListener("click",function(){go(0)});
+document.getElementById("years").addEventListener("input",function(e){go(Number(e.target.value))});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)render()});
+
+const $=id=>document.getElementById(id), json=JSON.stringify, clone=x=>JSON.parse(json(x));
+let book={families:[],people:[]}, ready=false, busy=false, editing, draft, undo, revision=0, opened;
+// 読み込んだ名簿と編集中の名簿は共有部分を直接書き換えない。
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+let newId=uid; // 新しい人のID。保存先が並び順をIDで決めるときは差し替える
+const notice=s=>$('status').textContent=s;
+const message=s=>$('info').textContent=s;
+const iso=t=>[t.y,t.m,t.d].map(x=>String(x).padStart(2,'0')).join('-');
+const validId=x=>typeof x==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+function checkDate(p){
+  if('g' in p&&(!Number.isInteger(p.g)||!GRADE[p.g]))return '学年を選んでください';
+  if(!['b','ym','md','g'].some(k=>k in p))return '';
+  const key='g' in p?'asked':'md' in p?'md':'ym' in p?'ym':'b';
+  if(p[key]==='')return '日付を入れてください';
+  if(key!=='md'&&/^(明治|大正|昭和|平成|令和|[明大昭平令MTSHR][.・ ]?(\d|元))/i.test(p[key]))
+    return key==='ym'?'西暦の6桁で入れてください（例 201804）':'西暦の8桁で入れてください（例 20180402）';
+  const raw='g' in p?p.asked:'md' in p?'2000-'+p.md:'ym' in p?p.ym+'-01':p.b;
+  if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(raw)){
+    const example=key==='md'?'0402':key==='ym'?'201804':'20180402';
+    return example.length+'桁の数字で入れてください（例 '+example+'）';
+  }
+  const t=parse(raw);
+  if(iso(norm(t.y,t.m,t.d))!==raw)return '存在しない日付です';
+  if(!('md' in p)&&raw>iso(today()))return '先の日付は使えません';
+  return '';
+}
+function verify(b){
+  const unique=rows=>rows.every(x=>validId(x.id))&&new Set(rows.map(x=>x.id)).size===rows.length;
+  const str=x=>typeof x==='string'&&x.trim();
+  if(!unique(b.families)||!unique(b.people)||!b.families.every(x=>str(x.name)&&(!('reading' in x)||typeof x.reading==='string')&&(!("color" in x)||[0,1,2,3].includes(x.color)))||
+    !b.people.every(p=>str(p.n)&&b.families.some(f=>f.id===p.f)&&
+      ['g','b','ym','md'].filter(k=>k in p).length<=1&&('g' in p)===('asked' in p)&&!checkDate(p)&&
+      ['reading','memo','group'].every(k=>!(k in p)||typeof p[k]==='string')))throw Error('形式不正');
+  b.families=b.families.map((f,i)=>({color:i%4,...f}));
+  return b;
+}
+function refresh(next){
+  book=next;revision++;
+  const filter=$('filter'),before=filter.value;
+  const groups=[...new Set(book.people.map(p=>p.group).filter(Boolean))];
+  filter.replaceChildren(new Option('すべて',''),...groups.map(x=>new Option(x,x)));
+  filter.hidden=!groups.length;
+  filter.value=groups.includes(before)?before:'';
+  render();
+}
+function lock(){
+  for(const id of ['add','homes','copy','list','undoBar'])$(id).inert=!ready||busy;
+}
+function resetUndo(){undo=null;$('undoBar').hidden=true}
+function offerUndo(index,person){undo={index,person};$('gone').textContent='「'+person.n+'」を消しました';$('undoBar').hidden=false}
+function commit(next,removed=false){
+  if(!ready||busy||opened!==revision){
+    const warning='名簿が変わりました。入力は未保存です。控えてから開き直してください';
+    message(warning);
+    for(const id of ['preview','houseError','who'])$(id).textContent=warning;
+    return;
+  }
+  verify(next);
+  const old=book,forms=[...document.querySelectorAll('dialog[open]')];
+  for(const d of forms)d.close();
+  resetUndo();
+  if(removed){
+    const index=old.people.findIndex(p=>!next.people.some(x=>x.id===p.id));
+    offerUndo(index,old.people[index])}
+  $('search').value='';$('filter').value='';
+  message('');refresh(next);save(old,next,forms);
+}
+$('undo').onclick=()=>{
+  if(!undo)return;
+  const {person,index}=undo;
+  if(book.people.some(p=>p.id===person.id)||!book.families.some(f=>f.id===person.f)){
+    resetUndo();message('名簿が変わったため元に戻せません');return;
+  }
+  const people=book.people.slice();people.splice(index,0,person);
+  opened=revision;commit({...book,people});
+};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+$('search').oninput=$('filter').onchange=render;
+GRADE.forEach((x,i)=>$('grade').add(new Option(x,i)));
+function changeKind(){
+  const k=$('kind').value;
+  $('dateField').hidden=k==='g'||k==='unknown';$('school').hidden=k!=='g';
+  $('value').value='';
+  $('caption').textContent=({b:'年月日（例 20180402）',ym:'年月（例 201804）',md:'月日（例 0402）'})[k]||'';
+}
+function changeFamily(){$('newFamily').parentNode.hidden=!!$('family').value}
+function edit(p){
+  editing=p;opened=revision;
+  $('title').textContent=p?'人を直す':'人を足す';
+  $('remove').hidden=!p;
+  $('family').replaceChildren(...book.families.map(f=>new Option(f.name,f.id)),new Option('＋ 新しい家',''));
+  if(p)$('family').value=p.f;
+  $('newFamily').value='';changeFamily();
+  for(const k of ['n','memo','reading','group'])$(k).value=p?.[k]||'';
+  $('extras').open=!!(p?.memo||p?.group);
+  const kind=p?['b','ym','g','md'].find(k=>k in p)||'unknown':'b';
+  $('kind').value=kind;changeKind();
+  $('value').value=p?.[kind]??'';
+  $('grade').value=p?.g??6;$('asked').value=p?.asked||iso(today());
+  preview();if(!p)$('preview').textContent='';$('edit').showModal();$('title').focus({preventScroll:true});$('edit').scrollTop=0;
+}
+$('add').onclick=()=>edit();
+$('list').onclick=e=>{
+  const row=e.target.closest('[data-id]');
+  if(row)edit(book.people.find(p=>p.id===row.dataset.id));
+};
+function formatted(raw,k){
+  const s=raw.trim().normalize('NFKC').replaceAll('/','-');
+  const parts=s.split('-');
+  if(parts.length===(k==='b'?3:2)&&parts.every((v,i)=>i===0&&k!=='md'?/^\d{4}$/.test(v):/^\d{1,2}$/.test(v)))
+    return parts.map(v=>v.padStart(2,'0')).join('-');
+  if(k==='md')return s.replace(/^(\d\d)(\d\d)$/,'$1-$2');
+  if(k==='ym')return s.replace(/^(\d{4})(\d\d)$/,'$1-$2');
+  return s.replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+}
+function values(){
+  const k=$('kind').value;
+  return k==='unknown'?{}:k==='g'?{g:Number($('grade').value),asked:formatted($('asked').value,'b')}:{[k]:formatted($('value').value,k)};
+}
+function preview(){
+  const p=values(),error=checkDate(p);
+  const r=!error&&calc(p,today());
+  $('preview').textContent=error||(years?'いまの年齢・学年　':'')+(r.from==='まだ分からない'?r.from:[r.grade.replace('<wbr>',''),r.age===null?'':r.age+'歳',r.next&&r.next+' '+(r.days?'あと'+r.days+'日':'今日')].filter(Boolean).join('・'));
+}
+$('kind').onchange=()=>{changeKind();preview()};
+$('family').onchange=changeFamily;
+$('form').oninput=preview;
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const n=$('n').value, next=clone(book), v=values();
+  let f=$('family').value;
+  const name=$('newFamily').value.trim();
+  const error=!n.trim()?'名前を入れてください':!f&&!name?'家を入れてください':checkDate(v);
+  if(error){$('preview').textContent=error;return}
+  if(!f){
+    f=next.families.find(x=>x.name===name)?.id;
+    if(!f){f=uid();next.families.push({id:f,name})}
+  }
+  const p={id:editing?.id||newId(),n,f,...v};
+  for(const k of ['reading','memo','group'])if($(k).value)p[k]=$(k).value;
+  if(editing)next.people[book.people.indexOf(editing)]=p;
+  else next.people.push(p);
+  commit(next);
+};
+$('remove').onclick=()=>{$('who').textContent=editing.n;$('confirm').showModal()};
+$('erase').onclick=()=>commit({...book,people:book.people.filter(p=>p!==editing)},true);
+$('homes').onclick=()=>{
+  opened=revision;draft=clone(book.families);order();$('house').showModal();
+};
+function order(){
+  $('order').replaceChildren();$('houseError').textContent=draft.length?'':'人を足すと家を作れます';
+  $('saveHomes').disabled=!draft.length;
+  draft.forEach((f,i)=>{
+    const row=document.createElement('div'),field=document.createElement('input');
+    const kana=document.createElement('input');
+    row.className='actions';field.value=f.name;field.ariaLabel='家の名前 '+(i+1);
+    kana.className='kana';kana.value=f.reading||'';kana.placeholder='名字のよみがな';kana.ariaLabel='名字のよみがな '+(i+1);
+    kana.oninput=()=>{if(kana.value.trim())f.reading=kana.value.trim();else delete f.reading};
+    field.oninput=()=>f.name=field.value;row.append(field);
+    for(const d of [-1,1]){
+      const b=document.createElement('button');b.textContent=d<0?'↑':'↓';
+      b.ariaLabel=f.name+(d<0?'を上へ':'を下へ');b.disabled=!draft[i+d];
+      b.onclick=()=>{draft.splice(i,1);draft.splice(i+d,0,f);order();$('order').children[i+d].scrollIntoView?.({block:'nearest'})};row.append(b);
+    }
+    row.append(kana);$('order').append(row);
+  });
+}
+$('saveHomes').onclick=()=>{
+  if(draft.some(f=>!f.name.trim())){$('houseError').textContent='家の名前を入れてください';return}
+  commit({...book,families:draft});
+};
+lock();
+
+const seed={"book": "sample-aozora", "families": [{"id": "a", "name": "\u9752\u7a7a\u5bb6", "reading": "\u3042\u304a\u305e\u3089"}, {"id": "b", "name": "\u6708\u898b\u5bb6", "reading": "\u3064\u304d\u307f"}, {"id": "c", "name": "\u6728\u306e\u8449\u5bb6", "reading": "\u3053\u306e\u306f"}, {"id": "d", "name": "\u98a8\u8239\u5bb6", "reading": "\u3075\u3046\u305b\u3093"}], "people": [{"id": "a1", "f": "a", "n": "\u306a\u3064", "b": "1987-07-19", "group": "\u89aa\u65cf"}, {"id": "a2", "f": "a", "n": "\u306f\u308b", "b": "2018-04-02", "reading": "\u30cf\u30eb", "memo": "\u7d75\u304c\u597d\u304d", "group": "\u89aa\u65cf"}, {"id": "a3", "f": "a", "n": "\u305d\u3089", "b": "2024-02-29"}, {"id": "b1", "f": "b", "n": "\u307f\u304b\u3065\u304d", "md": "01-08", "group": "\u53cb\u4eba"}, {"id": "b2", "f": "b", "n": "\u3042\u305a\u304d", "b": "2018-04-01"}, {"id": "b3", "f": "b", "n": "\u3053\u3046\u305f\u308d\u3046\u307e\u308b", "g": 7, "asked": "2025-12-01"}, {"id": "c1", "f": "c", "n": "\u3082\u307f\u3058", "ym": "2021-04"}, {"id": "d1", "f": "d", "n": "\u304b\u3048\u3067", "b": "2013-11-30"}]},key='nenrei-cho:v1:'+seed.book;
+let previous=null, volatile=false, copies=[], seen=[], origin; // origin は、端末の名簿が元にしたファイル
+function temporary(){
+  volatile=true;
+  notice('端末に保存できません。閉じる前に名簿をコピーしてください。');
+}
+const byId=rows=>new Map(rows.map(row=>[row.id,row]));
+function reordered(a,b){
+  const x=byId(a),y=byId(b);
+  return json([...x.keys()].filter(k=>y.has(k)))!==json([...y.keys()].filter(k=>x.has(k)));
+}
+const LABEL={name:'名前',n:'名前',f:'家',date:'誕生日・学年',reading:'よみがな',memo:'メモ',group:'グループ'};
+const UNITS={families:['name','reading','color'],people:['n','f','date','reading','memo','group']};
+const DATES=['b','ym','md','g','asked'];
+// 比べる単位。日付の種類は1まとまり。行が無いときは'none'。
+const unit=(row,k)=>!row?'none':json(k==='date'?DATES.map(x=>row[x]??null):row[k]===''?null:row[k]??null);
+const whole=(row,kind)=>row?json(UNITS[kind].filter(k=>k!=='color').map(k=>unit(row,k))):'none';
+const differs=(a,b)=>['families','people'].some(kind=>{
+  const x=byId(a[kind]),y=byId(b[kind]);
+  return reordered(a[kind],b[kind])||[...new Set([...x.keys(),...y.keys()])].some(id=>
+    whole(x.get(id),kind)!==whole(y.get(id),kind)||unit(x.get(id),'color')!==unit(y.get(id),'color'));
+});
+// base（元のファイル）と両側を比べてまとめる。copies は前にコピーした名簿。
+// 新しいファイルがコピーのままなら、その後に端末で直した方を残す。決められない所だけ asks に入れる。
+function merge(base,mine,file,copies,answers={}){
+  const asks=[],out={},books=[base,mine,file,...copies];
+  let moved=false;
+  const sides=(kind,id)=>books.map(x=>byId(x[kind]).get(id));
+  const reflected=copies.length>0&&['families','people'].some(kind=>{
+    const ids=new Set(books.flatMap(x=>x[kind].map(r=>r.id)));
+    return [...ids].some(id=>{
+      const [b,,t,...cs]=sides(kind,id);
+      return cs.some(c=>b&&c&&t?UNITS[kind].some(k=>k!=='color'&&unit(c,k)!==unit(b,k)&&unit(c,k)===unit(t,k)):!!c!==!!b&&!!c===!!t);
+    });
+  });
+  for(const kind of ['families','people']){
+    const rows=new Map();
+    for(const id of new Set([...file[kind],...mine[kind]].map(r=>r.id))){
+      const all=sides(kind,id),[was,m,t]=all;
+      const pick=(k,value)=>{
+        const [b,x,y,...cs]=all.map(value);
+        if(x===y)return t;
+        if(y===b){
+          if(!reflected||cs.every(c=>c===b))return m;
+        }else if(cs.includes(y))return m;
+        else if(x===b&&cs.every(c=>c===b))return t;
+        if(k==='color')return t;
+        const key=kind+'/'+id+'/'+k;
+        if(!answers[key])asks.push({key,kind,k,was,m,t});
+        return answers[key]==='m'?m:t;
+      };
+      if(!m||!t){
+        const row=pick('row',r=>whole(r,kind));
+        if(row)rows.set(id,row);
+        continue;
+      }
+      const row={id};
+      for(const k of UNITS[kind]){
+        const from=pick(k,r=>unit(r,k));
+        for(const key of k==='date'?DATES:[k])if(from[key]!==undefined)row[key]=from[key];
+      }
+      rows.set(id,row);
+    }
+    out[kind]=rows;
+  }
+  // 残す人がいる家は、片側で消えていても残す。
+  for(const p of out.people.values())if(!out.families.has(p.f)){
+    out.families.set(p.f,sides('families',p.f).slice(1).find(Boolean)||byId(base.families).get(p.f));
+  }
+  for(const kind of ['families','people']){
+    const own=reordered(base[kind],file[kind])&&copies.every(c=>reordered(c[kind],file[kind]));
+    const differ=reordered(mine[kind],file[kind]),first=!own&&differ?mine:file,second=first===file?mine:file;
+    if(kind==='families'&&own&&differ&&reordered(base[kind],mine[kind]))moved=true;
+    const order=first[kind].map(r=>r.id).filter(id=>out[kind].has(id)),old=byId(base[kind]);
+    let last=-1;
+    for(const {id} of second[kind]){
+      if(!out[kind].has(id))continue;
+      const at=order.indexOf(id);
+      if(at>=0)last=at;
+      else if(old.has(id))order.splice(++last,0,id);
+      else order.push(id);
+    }
+    for(const id of out[kind].keys())if(!order.includes(id))order.push(id);
+    out[kind]=order.map(id=>out[kind].get(id));
+  }
+  return {asks,moved,book:verify({book:file.book,...out})};
+}
+function show(k,row,book){
+  if(k==='date'){
+    return row.b?'誕生日 '+row.b:row.ym?'生まれた年と月 '+row.ym:row.md?'月日 '+row.md:
+      row.g!=null?'学年 '+GRADE[row.g]+'（'+row.asked+'に聞いた）':'まだ分からない';
+  }
+  return k==='f'?book.families.find(f=>f.id===row.f).name:row[k]||'なし';
+}
+const called=(kind,row)=>kind==='families'?'家「'+row.name+'」':'「'+row.n+'」';
+const changes=(kind,a,b,book)=>UNITS[kind].filter(k=>k!=='color'&&unit(a,k)!==unit(b,k)).map(k=>LABEL[k]+' '+show(k,b,book));
+// 画面に出す形にして選んでもらう。groups は [{title,options:[[見出し,内容,値],...]}]。
+function choose(why,data,groups,done){
+  const target=$('choices'),picked=[];
+  $('why').textContent=why;$('copied').textContent='';$('decide').disabled=true;target.replaceChildren();
+  $('copyMine').onclick=async()=>{if(await copyBook(data))$('copied').textContent=data.people.length+'人をコピーしました'};
+  groups.forEach((group,i)=>{
+    const box=document.createElement('section'),title=document.createElement('p');
+    title.textContent=group.title;if(group.diff)title.className='diff';box.append(title);
+    const buttons=group.options.map(([head,text,value])=>{
+      const button=document.createElement('button');
+      button.textContent=head+'：\n'+text;button.setAttribute('aria-pressed','false');
+      button.onclick=()=>{
+        picked[i]=value;
+        for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+        $('decide').disabled=groups.some((x,n)=>picked[n]===undefined);
+      };
+      box.append(button);return button;
+    });
+    target.append(box);
+  });
+  $('decide').onclick=()=>{$('conflict').close();resetUndo();done(picked)};
+  $('conflict').showModal();
+}
+// 元が分からず項目ごとに決められないときは、名簿全体から選んでもらう。a は端末側。
+function chooseWhole(a,b){
+  const lines=[];
+  for(const kind of ['families','people']){
+    const x=byId(a[1][kind]),y=byId(b[1][kind]);
+    for(const [id,r] of x){
+      const other=y.get(id);
+      if(!other)lines.push(called(kind,r)+'　「'+a[0]+'」だけにあります');
+      else for(const k of UNITS[kind])if(k!=='color'&&unit(r,k)!==unit(other,k))
+        lines.push(called(kind,r)+'　'+LABEL[k]+'\n　'+a[0]+'：'+show(k,r,a[1])+'\n　'+b[0]+'：'+show(k,other,b[1]));
+    }
+    for(const [id,r] of y)if(!x.has(id))lines.push(called(kind,r)+'　「'+b[0]+'」だけにあります');
+    if(reordered(a[1][kind],b[1][kind]))lines.push((kind==='families'?'家':'人')+'の並び順が違います');
+  }
+  choose('選んだ方の名簿だけが残ります。',a[1],[{diff:true,title:lines.join('\n'),
+    options:[a,b].map(([head,data])=>[head,data.people.length+'人の名簿を残す',data])}],([data])=>{refresh(data);save(null,data)});
+}
+function settle(base,mine,copied){
+  const used=[...seen,checksum(json(base))].slice(-20);
+  const finish=({book:data,moved})=>{
+    copies=[];seen=used;refresh(data);save(null,data);
+    if(differs(data,mine)&&differs(data,seed))
+      message('画面で直した分と、新しいファイルの変更を、両方残しました'+(moved?'。家の並び順は新しいファイルに合わせました':''));
+  };
+  const result=merge(base,mine,seed,copied);
+  if(!result.asks.length)return finish(result);
+  choose('同じ所が、この端末と新しいファイルで違います。ほかの変更は両方残します。',mine,result.asks.map(({kind,k,was,m,t})=>{
+    const text=(row,book)=>k!=='row'?show(k,row,book):!row?(kind==='families'?'この家を消す':'この人を消す'):
+      '残す'+(was&&changes(kind,was,row,book).length?'（'+changes(kind,was,row,book).join('、')+'）':'');
+    return {title:called(kind,was||m||t)+(k==='row'?'':'の'+LABEL[k]),
+      options:[['この端末で直した内容',text(m,mine),'m'],['新しいファイルの内容',text(t,seed),'t']]};
+  }),picked=>{
+    const answers=Object.fromEntries(result.asks.map((x,i)=>[x.key,picked[i]]));
+    finish(merge(base,mine,seed,copied,answers));
+  });
+}
+$('conflict').oncancel=e=>e.preventDefault();
+function read(raw){
+  const obj=JSON.parse(raw);
+  if(verify(obj.data).book!==seed.book)throw Error();
+  return obj;
+}
+function start(){
+  refresh(verify(seed));origin=json(seed);ready=true;lock();notice('');
+  try{
+    previous=localStorage.getItem(key);
+    if(previous!==null){
+      const obj=read(previous),data=obj.data;
+      let base,copied=[];
+      try{
+        base=verify(JSON.parse(obj.base));
+        if(base.book!==seed.book)throw Error();
+        copied=(obj.copies||[]).map(x=>verify(JSON.parse(x)));
+      }catch{base=null}
+      seen=obj.seen||[];
+      if(base&&!differs(base,seed)){copies=obj.copies||[];refresh(data)}
+      else if(base&&differs(data,seed)&&seen.includes(checksum(origin))){
+        // 前に使った古いファイル。端末の新しい名簿を、古い内容で戻さない。
+        copies=obj.copies||[];origin=obj.base;refresh(data);
+        message('前のファイルです。この端末の新しい名簿を出しています');
+      }
+      else if(!differs(data,seed))save(null,seed);
+      else if(base)settle(base,data,copied);
+      else chooseWhole(['この端末で直した内容',data],['新しいファイルの内容',seed]);
+    }
+    const test=key+':'+uid();localStorage.setItem(test,'1');localStorage.removeItem(test);
+  }catch{temporary()}
+}
+function save(old,data){
+  if(volatile)return;
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw!==previous&&raw!==null){
+      const other=read(raw).data;
+      previous=raw;
+      if(json(other)!==json(data))return chooseWhole(['この画面で直した内容',data],['別の画面で直した内容',other]);
+    }
+    const value=json({base:origin,data,copies,seen});
+    localStorage.setItem(key,value);
+    previous=value;
+  }catch{temporary()}
+}
+function checksum(text){
+  let c=-1;
+  for(const byte of new TextEncoder().encode(text)){
+    c^=byte;
+    for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);
+  }
+  return ((~c)>>>0).toString(16).padStart(8,'0');
+}
+// コピーした名簿を覚える。後で届くファイルが、どこまで反映済みかを見分けるため。
+function remember(data){
+  if(volatile||previous===null)return;
+  try{
+    if(localStorage.getItem(key)!==previous)return;
+    const obj=JSON.parse(previous),text=json(data);
+    obj.copies=[...(obj.copies||[]).filter(x=>x!==text),text].slice(-5);
+    const value=json(obj);
+    localStorage.setItem(key,value);previous=value;copies=obj.copies;
+  }catch{}
+}
+async function copyBook(data){
+  const body=json(data),text='[年齢帳 v1]\n'+body+'\n[おわり '+checksum(body)+']';
+  remember(data);
+  try{await navigator.clipboard.writeText(text);return true}
+  catch{$('text').value=text;$('export').showModal();$('text').select();return false}
+}
+$('copy').onclick=async()=>{
+  if(await copyBook(book))message(book.people.length+'人をコピーしました。Claudeに貼って「反映して」と言ってください');
+};
+
+start();
+})();
+</script></body></html>
